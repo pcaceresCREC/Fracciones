@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Laberinto de Pascua — Fracciones 1º ESO</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════
+   TOKENS
+═══════════════════════════════ */
+:root {
+  --c:    #faf7f2;   /* cream bg */
+  --c2:   #f2ebe0;   /* cream darker */
+  --c3:   #e8dfd0;   /* parchment */
+  --w:    #ffffff;
+  --ink:  #1e1a14;
+  --ink2: #3d3525;
+  --muted:#8c7d6a;
+  --dim:  #b8a898;
+  --bdr:  #ddd4c4;
+  --bdr2: #c8baa8;
+
+  --sage:  #6b9470;
+  --sage2: #4e7354;
+  --sagl:  #b2d4b8;
+  --saglx: #dceede;
+
+  --rose:  #c07878;
+  --rosel: #e8c4c0;
+  --rosex: #f8efee;
+
+  --gold:  #a8813a;
+  --goldl: #cfa858;
+  --goldx: #f4e8cc;
+
+  --acc1:  #7a8ec0;   /* blue-violet for calc */
+  --acc1l: #c8d0e8;
+  --acc1x: #eef0f8;
+
+  --green-ok: #4a7c59;
+  --red-no:   #9a3a3a;
+
+  --r: 8px;
+  --r2: 14px;
+  --r3: 20px;
+}
+
+/* ═══════════════════════════════
+   RESET & BASE
+═══════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--c);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════
+   DECORATIVE BOTANICALS (fixed)
+═══════════════════════════════ */
+.flora {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+.flora svg { position: absolute; }
+.flora-tl { top: -20px; left: -20px; width: 280px; opacity: .45; }
+.flora-br { bottom: -20px; right: -20px; width: 260px; opacity: .38; transform: rotate(180deg); }
+.flora-tr { top: 0; right: 0; width: 160px; opacity: .28; }
+
+/* ═══════════════════════════════
+   LAYOUT
+═══════════════════════════════ */
+.page { position: relative; z-index: 1; }
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--w);
+  border-bottom: 1px solid var(--bdr);
+  padding: 0 28px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.topbar-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar-brand .leaf { color: var(--sage); }
+.mode-chip {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 30px;
+  border: 1px solid;
+}
+.mode-chip.teacher { color: var(--sage2); border-color: var(--sagl); background: var(--saglx); }
+.mode-chip.student { color: var(--acc1); border-color: var(--acc1l); background: var(--acc1x); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+/* timer */
+.timer-pill {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: .04em;
+  color: var(--ink2);
+  background: var(--c2);
+  border: 1px solid var(--bdr);
+  border-radius: 30px;
+  padding: 5px 16px;
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.timer-pill:hover { border-color: var(--bdr2); }
+.timer-pill.warn { color: var(--red-no); border-color: var(--rosel); background: var(--rosex); animation: timerPulse .8s ease infinite; }
+@keyframes timerPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+.timer-pill.paused { opacity: .6; }
+
+/* score chip */
+.score-pill {
+  font-size: .85rem; font-weight: 600; color: var(--ink2);
+  background: var(--goldx); border: 1px solid var(--goldl);
+  border-radius: 30px; padding: 5px 14px;
+}
+.score-pill strong { color: var(--gold); }
+
+/* ═══════════════════════════════
+   CENTRE WRAP
+═══════════════════════════════ */
+.centre { max-width: 700px; margin: 0 auto; padding: 36px 20px 60px; }
+
+/* ═══════════════════════════════
+   ROLE SELECTOR
+═══════════════════════════════ */
+#screen-role { animation: fadeUp .5s ease; }
+.role-hero {
+  text-align: center;
+  padding: 48px 32px 40px;
+  background: var(--w);
+  border: 1px solid var(--bdr);
+  border-radius: var(--r3);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.role-hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--sagl), var(--rosel), var(--goldl), var(--sagl));
+}
+.role-hero .icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+.role-hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 700; color: var(--ink);
+  line-height: 1.15; margin-bottom: 8px;
+}
+.role-hero h1 em { font-style: italic; color: var(--sage2); }
+.role-hero p { font-size: .95rem; color: var(--muted); font-weight: 300; }
+
+.role-cards {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin-bottom: 16px;
+}
+@media(max-width:480px){ .role-cards { grid-template-columns: 1fr; } }
+
+.role-card {
+  background: var(--w); border: 1.5px solid var(--bdr);
+  border-radius: var(--r2); padding: 24px 22px;
+  cursor: pointer; transition: all .2s;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.role-card:hover { border-color: var(--bdr2); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+.role-card.teacher-card:hover { border-color: var(--sagl); }
+.role-card.student-card:hover { border-color: var(--acc1l); }
+
+.rc-icon { font-size: 2rem; }
+.rc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem; font-weight: 700; color: var(--ink);
+}
+.rc-desc { font-size: .85rem; color: var(--muted); font-weight: 300; line-height: 1.5; }
+.rc-btn {
+  margin-top: 4px;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .75rem; font-weight: 600; letter-spacing: .05em;
+  text-transform: uppercase;
+  padding: 9px 16px; border-radius: var(--r);
+  border: none; cursor: pointer; transition: all .15s;
+}
+.rc-btn.sage { background: var(--saglx); color: var(--sage2); }
+.rc-btn.sage:hover { background: var(--sagl); }
+.rc-btn.blue { background: var(--acc1x); color: var(--acc1); }
+.rc-btn.blue:hover { background: var(--acc1l); }
+
+.rules-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+@media(max-width:560px){ .rules-row { grid-template-columns: 1fr 1fr; } }
+.rule-item {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-radius: var(--r); padding: 12px 14px;
+  font-size: .8rem; line-height: 1.5; color: var(--ink2);
+}
+.rule-item strong { display: block; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--sage2); margin-bottom: 3px; font-weight: 600; }
+
+/* ═══════════════════════════════
+   TEACHER SCREEN
+═══════════════════════════════ */
+#screen-teacher { display: none; }
+
+/* progress */
+.prog-track {
+  display: flex; gap: 4px; margin-bottom: 6px;
+}
+.prog-dot {
+  flex: 1; height: 3px; border-radius: 2px;
+  background: var(--bdr); transition: background .4s;
+}
+.prog-dot.done { background: var(--sage); }
+.prog-dot.curr { background: var(--gold); }
+.prog-label {
+  font-size: .72rem; font-weight: 500; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--dim); margin-bottom: 20px;
+}
+
+/* question display card */
+.q-card {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-radius: var(--r2); padding: 28px 28px 22px;
+  position: relative; overflow: hidden;
+  margin-bottom: 14px;
+  animation: cardIn .3s ease;
+}
+@keyframes cardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+.q-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; bottom: 0; width: 4px;
+  border-radius: var(--r2) 0 0 var(--r2);
+}
+.q-card.type-mc::before    { background: linear-gradient(180deg, var(--sagl), var(--saglx)); }
+.q-card.type-calc::before  { background: linear-gradient(180deg, var(--acc1l), var(--acc1x)); }
+.q-card.type-riddle::before{ background: linear-gradient(180deg, var(--goldl), var(--goldx)); }
+.q-card.type-real::before  { background: linear-gradient(180deg, var(--rosel), var(--rosex)); }
+.q-card.type-sort::before  { background: linear-gradient(180deg, var(--sagl), var(--goldl)); }
+.q-card.type-cipher::before{ background: linear-gradient(180deg, var(--acc1l), var(--rosel)); }
+
+.q-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.q-n {
+  font-size: .68rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--dim);
+}
+.type-pill {
+  font-size: .65rem; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; padding: 3px 10px;
+  border-radius: 30px; border: 1px solid;
+}
+.pill-mc    { color: var(--sage2); border-color: var(--sagl);  background: var(--saglx); }
+.pill-calc  { color: var(--acc1);  border-color: var(--acc1l); background: var(--acc1x); }
+.pill-riddle{ color: var(--gold);  border-color: var(--goldl); background: var(--goldx); }
+.pill-real  { color: var(--rose);  border-color: var(--rosel); background: var(--rosex); }
+.pill-sort  { color: var(--sage2); border-color: var(--sagl);  background: var(--saglx); }
+.pill-cipher{ color: var(--acc1);  border-color: var(--acc1l); background: var(--acc1x); }
+
+.q-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 500; line-height: 1.65;
+  color: var(--ink); margin-bottom: 20px;
+}
+.q-text strong { font-weight: 700; }
+.q-text em { color: var(--sage2); font-style: italic; }
+
+/* inline fraction */
+.fr {
+  display: inline-flex; flex-direction: column;
+  align-items: center; vertical-align: middle;
+  line-height: 1; margin: 0 3px; font-size: .9em;
+}
+.fr .n { border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.fr .d { padding-top: 2px; }
+
+/* answer options (teacher view — display only) */
+.opts {
+  display: flex; flex-direction: column; gap: 7px;
+}
+.opt-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px;
+  background: var(--c2); border: 1px solid var(--bdr);
+  border-radius: var(--r); font-size: .95rem; color: var(--ink2);
+  transition: all .3s;
+}
+.opt-row.revealed { background: #edf7f0; border-color: #a0c8b0; }
+.opt-key {
+  width: 24px; height: 24px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--bdr2); border-radius: 5px;
+  font-size: .7rem; font-weight: 700; color: var(--dim);
+  transition: all .3s;
+}
+.opt-row.revealed .opt-key { background: var(--green-ok); border-color: var(--green-ok); color: #fff; }
+
+/* sort answer display */
+.sort-ans { display: flex; flex-direction: column; gap: 6px; }
+.sort-ans-item {
+  padding: 10px 16px;
+  background: var(--c2); border: 1px solid var(--bdr);
+  border-radius: var(--r);
+  font-family: 'Playfair Display', serif;
+  font-size: .9rem; color: var(--ink2);
+  display: flex; align-items: center; gap: 8px;
+  transition: all .3s;
+}
+.sort-ans-item.revealed { background: #edf7f0; border-color: #a0c8b0; }
+.sort-ans-item .rank { font-size: .7rem; font-weight: 700; color: var(--green-ok); width: 16px; }
+
+/* cipher display */
+.cipher-pairs {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 12px;
+}
+.cp-cell {
+  background: var(--c2); border: 1px solid var(--bdr);
+  border-radius: var(--r); padding: 10px 8px;
+  text-align: center;
+}
+.cp-frac { font-size: .82rem; color: var(--muted); }
+.cp-letter {
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--gold); margin-top: 4px;
+  min-height: 1.4em; display: block;
+  transition: all .3s;
+}
+
+/* calc answer hint */
+.calc-hint-box {
+  background: var(--acc1x); border: 1px solid var(--acc1l);
+  border-radius: var(--r); padding: 12px 16px;
+  font-size: .88rem; color: var(--acc1);
+  display: flex; align-items: center; gap: 8px;
+}
+.calc-ans { color: var(--gold); font-weight: 700; font-size: 1rem; }
+
+/* teacher controls */
+.ctrl-row {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-top: 18px;
+}
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600; font-size: .78rem;
+  letter-spacing: .05em; text-transform: uppercase;
+  padding: 10px 18px; border-radius: var(--r);
+  border: 1px solid; cursor: pointer;
+  transition: all .15s;
+}
+.btn:active { transform: scale(.98); }
+.btn-reveal { background: var(--saglx); color: var(--sage2); border-color: var(--sagl); }
+.btn-reveal:hover { background: var(--sagl); }
+.btn-prev { background: var(--c2); color: var(--ink2); border-color: var(--bdr2); }
+.btn-prev:hover { background: var(--c3); }
+.btn-next { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn-next:hover { background: var(--ink2); }
+.btn-end { background: var(--rosex); color: var(--red-no); border-color: var(--rosel); margin-left: auto; }
+.btn-end:hover { background: var(--rosel); }
+
+/* teacher note */
+.t-note {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-left: 3px solid var(--goldl);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 14px 18px; margin-bottom: 18px;
+}
+.t-note-label {
+  font-size: .65rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--goldl); margin-bottom: 6px;
+}
+.t-note-text { font-size: .88rem; color: var(--muted); line-height: 1.6; font-style: italic; }
+.t-note-text .ans { color: var(--gold); font-style: normal; font-weight: 700; }
+
+/* scoreboard */
+.scoreboard-panel {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-radius: var(--r2); padding: 18px 20px;
+  margin-bottom: 14px;
+}
+.panel-label {
+  font-size: .68rem; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--dim);
+  margin-bottom: 12px;
+}
+.sb-rows { display: flex; flex-direction: column; gap: 7px; }
+.sb-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  background: var(--c2); border: 1px solid var(--bdr);
+  border-radius: var(--r);
+  transition: all .3s;
+}
+.sb-row.top { border-left: 3px solid var(--goldl); }
+.sb-rk { font-size: .7rem; color: var(--dim); width: 18px; flex-shrink: 0; }
+.sb-name { flex: 1; font-size: .88rem; color: var(--ink2); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-pts { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--gold); }
+.sb-bar-bg { height: 2px; background: var(--bdr); border-radius: 1px; margin-top: 3px; }
+.sb-bar { height: 100%; background: var(--sagl); border-radius: 1px; transition: width .6s ease; }
+.sb-empty { font-size: .82rem; color: var(--dim); font-style: italic; padding: 4px 0; }
+
+.score-add {
+  display: grid; grid-template-columns: 1fr 64px auto;
+  gap: 6px; margin-bottom: 8px;
+}
+.si {
+  background: var(--c2); border: 1px solid var(--bdr2);
+  border-radius: var(--r); padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: .85rem;
+  color: var(--ink); outline: none;
+  transition: border-color .2s;
+}
+.si:focus { border-color: var(--sage); }
+.si-pts { text-align: center; color: var(--gold); font-weight: 700; }
+.btn-add {
+  background: var(--sage); color: #fff;
+  border: none; border-radius: var(--r);
+  padding: 8px 12px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s;
+}
+.btn-add:hover { background: var(--sage2); }
+.btn-autoload {
+  background: none; border: none;
+  font-size: .75rem; color: var(--dim);
+  cursor: pointer; text-decoration: underline;
+  padding: 2px 0; text-underline-offset: 2px;
+}
+.btn-autoload:hover { color: var(--sage2); }
+
+/* ═══════════════════════════════
+   STUDENT SCREEN
+═══════════════════════════════ */
+#screen-student { display: none; }
+
+.student-lobby {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-radius: var(--r3); padding: 48px 36px;
+  text-align: center; animation: fadeUp .5s ease;
+  position: relative; overflow: hidden;
+}
+.student-lobby::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--sagl), var(--rosel), var(--goldl), var(--sagl));
+}
+.lobby-icon { font-size: 2.8rem; display: block; margin-bottom: 14px; }
+.lobby-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem; font-weight: 700; color: var(--ink);
+  margin-bottom: 6px;
+}
+.lobby-title em { font-style: italic; color: var(--sage2); }
+.lobby-sub { font-size: .9rem; color: var(--muted); font-weight: 300; margin-bottom: 28px; }
+
+.name-field { text-align: left; margin-bottom: 18px; }
+.field-label {
+  display: block; font-size: .68rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--dim); margin-bottom: 7px;
+}
+.name-input {
+  width: 100%; background: var(--c2); border: 1.5px solid var(--bdr2);
+  border-radius: var(--r); padding: 13px 16px;
+  font-family: 'Playfair Display', serif; font-size: 1.1rem;
+  color: var(--ink); outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.name-input:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(107,148,112,.12); }
+.name-input::placeholder { color: var(--dim); }
+
+.btn-enter {
+  width: 100%; padding: 15px;
+  background: var(--ink); color: #fff;
+  border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-weight: 600;
+  font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: background .2s;
+  margin-bottom: 20px;
+}
+.btn-enter:hover { background: var(--ink2); }
+.btn-enter:active { transform: scale(.99); }
+
+.waiting-anim {
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; color: var(--dim); font-size: .82rem;
+}
+.w-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sage); opacity: .4;
+  animation: wBounce 1.2s ease-in-out infinite;
+}
+.w-dot:nth-child(2) { animation-delay: .15s; }
+.w-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes wBounce { 0%,80%,100%{transform:scale(.6);opacity:.3} 40%{transform:scale(1);opacity:1} }
+
+/* student question area */
+#st-q-area { display: none; animation: fadeUp .4s ease; }
+
+.st-prog-track { display: flex; gap: 4px; margin-bottom: 5px; }
+.st-prog-dot { flex: 1; height: 2px; background: var(--bdr); border-radius: 1px; transition: background .4s; }
+.st-prog-dot.done { background: var(--sage); }
+.st-prog-dot.curr { background: var(--gold); }
+.st-prog-label { font-size: .7rem; color: var(--dim); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 20px; }
+
+.penalty-notice {
+  display: none;
+  align-items: center; gap: 8px;
+  background: var(--rosex); border: 1px solid var(--rosel);
+  border-radius: var(--r); padding: 10px 14px;
+  font-size: .82rem; color: var(--red-no);
+  margin-bottom: 12px;
+}
+.penalty-notice.show { display: flex; animation: slideIn .25s ease; }
+@keyframes slideIn { from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)} }
+
+/* student option buttons */
+.st-opts { display: flex; flex-direction: column; gap: 8px; }
+.st-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 18px;
+  background: var(--w); border: 1.5px solid var(--bdr);
+  border-radius: var(--r); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: .95rem; color: var(--ink2);
+  text-align: left; width: 100%;
+  transition: all .15s;
+}
+.st-opt:hover:not(:disabled) {
+  border-color: var(--bdr2); background: var(--c);
+  transform: translateX(3px);
+}
+.st-opt:disabled { cursor: default; transform: none !important; }
+.st-opt .ok { width: 26px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--bdr2); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: .72rem; font-weight: 700; color: var(--dim); transition: all .15s; }
+.st-opt:hover:not(:disabled) .ok { border-color: var(--sage); color: var(--sage2); }
+.st-opt.correct { border-color: #90c4a8; background: #edf8f2; }
+.st-opt.correct .ok { background: var(--green-ok); border-color: var(--green-ok); color: #fff; }
+.st-opt.wrong { border-color: var(--rosel); background: var(--rosex); opacity: .75; }
+.st-opt.wrong .ok { background: var(--rose); border-color: var(--rose); color: #fff; }
+.st-opt.shake { animation: shake .35s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-8px)} 70%{transform:translateX(8px)} }
+
+/* student calc */
+.st-calc { display: flex; gap: 8px; }
+.st-calc-input {
+  flex: 1; background: var(--w); border: 1.5px solid var(--bdr2);
+  border-radius: var(--r); padding: 13px 16px;
+  font-family: 'Playfair Display', serif; font-size: 1rem;
+  color: var(--ink); outline: none;
+  transition: border-color .2s;
+}
+.st-calc-input:focus { border-color: var(--sage); }
+.st-calc-input.ok   { border-color: var(--green-ok); background: #edf8f2; }
+.st-calc-input.fail { border-color: var(--rose); background: var(--rosex); }
+.st-calc-btn {
+  background: var(--ink); color: #fff;
+  border: none; border-radius: var(--r);
+  padding: 13px 18px; font-size: .72rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background .15s;
+}
+.st-calc-btn:hover { background: var(--ink2); }
+.calc-format-hint { font-size: .75rem; color: var(--dim); font-style: italic; margin-top: 7px; }
+
+/* sort */
+.st-sort { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.st-sort-item {
+  background: var(--w); border: 1.5px solid var(--bdr);
+  border-radius: var(--r); padding: 11px 15px;
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Playfair Display', serif; font-size: .92rem; color: var(--ink2);
+  cursor: grab; user-select: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.st-sort-item:active { cursor: grabbing; }
+.st-sort-item.dragging { opacity: .3; border-style: dashed; }
+.st-sort-item.over { border-color: var(--sage); box-shadow: 0 2px 12px rgba(107,148,112,.2); }
+.drag-handle { color: var(--dim); font-size: .75rem; }
+.btn-confirm {
+  background: var(--ink); color: #fff;
+  border: none; border-radius: var(--r);
+  padding: 12px 22px; font-size: .75rem; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+  cursor: pointer; transition: background .15s;
+}
+.btn-confirm:hover { background: var(--ink2); }
+.btn-confirm:disabled { opacity: .5; cursor: default; }
+
+/* cipher */
+.cipher-info {
+  background: var(--c2); border: 1px solid var(--bdr);
+  border-radius: var(--r); padding: 16px;
+  margin-bottom: 14px;
+}
+.cipher-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.ci-cell { background: var(--w); border: 1px solid var(--bdr); border-radius: 6px; padding: 9px 8px; text-align: center; }
+.ci-frac { font-size: .78rem; color: var(--muted); }
+.ci-arr { font-size: .68rem; color: var(--dim); margin: 2px 0; }
+.ci-slot { font-size: .78rem; color: var(--dim); font-style: italic; }
+
+/* answered banner */
+.answered-banner {
+  display: none;
+  align-items: center; gap: 8px;
+  background: var(--saglx); border: 1px solid var(--sagl);
+  border-radius: var(--r); padding: 11px 16px;
+  font-size: .85rem; color: var(--sage2);
+  margin-top: 12px;
+}
+.answered-banner.show { display: flex; animation: slideIn .25s ease; }
+
+/* lock screen (between questions) */
+#st-lock {
+  display: none; text-align: center;
+  padding: 32px 20px; animation: fadeUp .3s ease;
+}
+.lock-icon { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+.lock-msg { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ink2); margin-bottom: 4px; }
+.lock-pts { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--gold); }
+.lock-pts-label { font-size: .7rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+
+/* ═══════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════ */
+#screen-final { display: none; animation: fadeUp .6s ease; }
+.final-hero {
+  background: var(--w); border: 1px solid var(--bdr);
+  border-radius: var(--r3); padding: 44px 36px;
+  text-align: center; position: relative; overflow: hidden;
+  margin-bottom: 16px;
+}
+.final-hero::before {
+  content: ''; position: absolute; top:0;left:0;right:0;height:4px;
+  background: linear-gradient(90deg,var(--sagl),var(--rosel),var(--goldl),var(--sagl));
+}
+.final-medal { font-size: 3.2rem; display: block; margin-bottom: 12px; }
+.final-title { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); margin-bottom:6px; }
+.final-title em { font-style:italic; color:var(--sage2); }
+.final-sub { font-size:.9rem; color:var(--muted); font-weight:300; margin-bottom:24px; }
+.final-pts { font-family:'Playfair Display',serif; font-size:3.6rem; font-weight:700; color:var(--gold); line-height:1; }
+.final-pts-label { font-size:.7rem; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; margin-top:4px; margin-bottom:24px; }
+.final-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+.st-box { background:var(--c2); border:1px solid var(--bdr); border-radius:var(--r); padding:14px 10px; text-align:center; }
+.st-val { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; color:var(--ink); }
+.st-lbl { font-size:.68rem; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin-top:3px; }
+
+/* podium */
+.podium { display:flex; align-items:flex-end; justify-content:center; gap:10px; margin-bottom:20px; }
+.pod-step { display:flex; flex-direction:column; align-items:center; background:var(--w); border:1px solid var(--bdr); border-radius:var(--r2) var(--r2) 0 0; padding:16px 18px 0; min-width:130px; }
+.pod-step.p1 { padding-top:22px; border-color:var(--goldl); }
+.pod-step.p2 { padding-top:14px; }
+.pod-step.p3 { padding-top:10px; }
+.pod-medal { font-size:1.8rem; margin-bottom:6px; }
+.pod-name { font-size:.82rem; font-weight:600; color:var(--ink2); text-align:center; margin-bottom:2px; }
+.pod-pts { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; color:var(--gold); padding-bottom:14px; }
+
+.btn-again {
+  background:transparent; border:1.5px solid var(--bdr2);
+  border-radius:var(--r); padding:13px 28px;
+  font-family:'DM Sans',sans-serif; font-weight:600;
+  font-size:.78rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink2); cursor:pointer; transition:all .2s;
+}
+.btn-again:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+/* ═══════════════════════════════
+   PARTICLES
+═══════════════════════════════ */
+.prt {
+  position:fixed; pointer-events:none; z-index:300; border-radius:50%;
+  animation: pFly var(--dur,.6s) ease-out forwards;
+}
+@keyframes pFly { 0%{opacity:1;transform:translate(0,0)scale(1)} 100%{opacity:0;transform:translate(var(--dx),var(--dy))scale(0)} }
+
+/* ═══════════════════════════════
+   UTILITY
+═══════════════════════════════ */
+.hidden { display:none!important; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════
+  BOTANICAL DECORATION
+══════════════════════════ -->
+<div class="flora">
+  <!-- top-left branch -->
+  <svg class="flora-tl" viewBox="0 0 280 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 250 C30 200 60 160 50 100 C40 40 90 20 130 40" stroke="#6b9470" stroke-width="1.5" fill="none" opacity=".6"/>
+    <path d="M50 100 C70 80 110 72 130 85" stroke="#6b9470" stroke-width="1.2" fill="none" opacity=".5"/>
+    <path d="M35 155 C15 140 10 155 20 168" stroke="#6b9470" stroke-width="1" fill="none" opacity=".4"/>
+    <ellipse cx="132" cy="82" rx="18" ry="10" fill="#b2d4b8" opacity=".55" transform="rotate(-25 132 82)"/>
+    <ellipse cx="20" cy="166" rx="14" ry="8" fill="#b2d4b8" opacity=".45" transform="rotate(15 20 166)"/>
+    <ellipse cx="48" cy="98" rx="10" ry="6" fill="#c9a8c0" opacity=".35" transform="rotate(-40 48 98)"/>
+    <circle cx="85" cy="55" r="6" fill="#e8c4c0" opacity=".5"/>
+    <circle cx="105" cy="48" r="4" fill="#e8c4c0" opacity=".4"/>
+    <circle cx="70" cy="62" r="3.5" fill="#e8c4c0" opacity=".35"/>
+  </svg>
+  <!-- bottom-right branch -->
+  <svg class="flora-br" viewBox="0 0 280 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 250 C30 200 60 160 50 100 C40 40 90 20 130 40" stroke="#6b9470" stroke-width="1.5" fill="none" opacity=".6"/>
+    <path d="M50 100 C70 80 110 72 130 85" stroke="#6b9470" stroke-width="1.2" fill="none" opacity=".5"/>
+    <path d="M35 155 C15 140 10 155 20 168" stroke="#6b9470" stroke-width="1" fill="none" opacity=".4"/>
+    <ellipse cx="132" cy="82" rx="18" ry="10" fill="#b2d4b8" opacity=".55" transform="rotate(-25 132 82)"/>
+    <ellipse cx="20" cy="166" rx="14" ry="8" fill="#b2d4b8" opacity=".45" transform="rotate(15 20 166)"/>
+    <circle cx="85" cy="55" r="6" fill="#cfa858" opacity=".4"/>
+    <circle cx="60" cy="72" r="4" fill="#cfa858" opacity=".3"/>
+  </svg>
+  <!-- top-right small cluster -->
+  <svg class="flora-tr" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="40" r="18" fill="#e8c4c0" opacity=".5" stroke="#c07878" stroke-width=".8"/>
+    <circle cx="128" cy="24" r="12" fill="#f8efee" opacity=".6" stroke="#c07878" stroke-width=".6"/>
+    <circle cx="78" cy="28" r="10" fill="#e8c4c0" opacity=".45"/>
+    <path d="M60 70 C75 80 95 88 108 105" stroke="#6b9470" stroke-width="1.2" fill="none" opacity=".5"/>
+    <ellipse cx="110" cy="107" rx="14" ry="8" fill="#b2d4b8" opacity=".5" transform="rotate(35 110 107)"/>
+  </svg>
+</div>
+
+<!-- ══════════════════════════
+  TOP BAR
+══════════════════════════ -->
+<div class="topbar" id="topbar">
+  <div class="topbar-brand">
+    <span class="leaf">🌿</span>
+    <span>Laberinto de <em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--sage2)">Pascua</em></span>
+    <span class="mode-chip hidden" id="modeChip">—</span>
+  </div>
+  <div class="topbar-right">
+    <div class="score-pill hidden" id="scorePill">Pts: <strong id="scoreVal">0</strong></div>
+    <div class="timer-pill hidden" id="timerPill" onclick="toggleTimer()">45:00</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+  MAIN CONTENT
+══════════════════════════ -->
+<div class="page">
+<div class="centre">
+
+<!-- ────────────────────────
+  ROLE SELECTOR
+──────────────────────── -->
+<div id="screen-role">
+  <div class="role-hero">
+    <span class="icon">🌸</span>
+    <h1>El <em>Laberinto</em> de Pascua</h1>
+    <p>Escape Room de Fracciones · 1º ESO · 45 minutos</p>
+  </div>
+
+  <div class="role-cards">
+    <div class="role-card teacher-card" onclick="enterTeacher()">
+      <div class="rc-icon">📋</div>
+      <div class="rc-title">Soy el profesor</div>
+      <div class="rc-desc">Proyecta las preguntas en la pizarra y controla el ritmo de la clase.</div>
+      <button class="rc-btn sage">Entrar como profesor →</button>
+    </div>
+    <div class="role-card student-card" onclick="enterStudent()">
+      <div class="rc-icon">🧩</div>
+      <div class="rc-title">Soy alumno</div>
+      <div class="rc-desc">Responde las preguntas en tu dispositivo mientras el profesor las proyecta.</div>
+      <button class="rc-btn blue">Entrar como alumno →</button>
+    </div>
+  </div>
+
+  <div class="rules-row">
+    <div class="rule-item"><strong>Puntos</strong>+10 a la primera · −3 por error</div>
+    <div class="rule-item"><strong>Repite</strong>Cada error repite la misma pregunta</div>
+    <div class="rule-item"><strong>Retos</strong>5 tipos de enigmas distintos</div>
+    <div class="rule-item"><strong>Tiempo</strong>45 min · bonus al final</div>
+  </div>
+</div>
+
+<!-- ────────────────────────
+  TEACHER SCREEN
+──────────────────────── -->
+<div id="screen-teacher">
+  <!-- progress track -->
+  <div class="prog-track" id="t-prog"></div>
+  <div class="prog-label" id="t-prog-label">Enigma 1 de 25</div>
+
+  <!-- question card -->
+  <div class="q-card" id="t-qcard">
+    <div class="q-meta">
+      <span class="q-n" id="t-qn">Enigma 1 · 25</span>
+      <span class="type-pill" id="t-badge">Opción múltiple</span>
+    </div>
+    <div class="q-text" id="t-qtext"></div>
+    <div id="t-qbody"></div>
+    <div class="ctrl-row">
+      <button class="btn btn-reveal" onclick="revealAns()">✦ Revelar respuesta</button>
+      <button class="btn btn-prev"   onclick="prevQ()">← Anterior</button>
+      <button class="btn btn-next"   onclick="nextQ()">Siguiente →</button>
+      <button class="btn btn-end"    onclick="endSession()">Finalizar</button>
+    </div>
+  </div>
+
+  <!-- teacher note -->
+  <div class="t-note">
+    <div class="t-note-label">Solución</div>
+    <div class="t-note-text" id="t-note-text">—</div>
+  </div>
+
+  <!-- scoreboard -->
+  <div class="scoreboard-panel">
+    <div class="panel-label">Ranking en tiempo real</div>
+    <div class="sb-rows" id="t-sb"><div class="sb-empty">Añade alumnos o equipos abajo ↓</div></div>
+  </div>
+
+  <div class="scoreboard-panel" style="padding-top:14px">
+    <div class="score-add">
+      <input class="si" id="si-name" placeholder="Nombre o equipo…" autocomplete="off">
+      <input class="si si-pts" id="si-pts" type="number" value="0" min="0">
+      <button class="btn-add" onclick="addScore()">+ Añadir</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.75rem;color:var(--dim);font-style:italic">Puntuaciones guardadas automáticamente por los alumnos</span>
+      <button class="btn-autoload" onclick="loadAuto()">↻ Cargar automáticas</button>
+    </div>
+    <button class="btn btn-end" onclick="clearAllData()">🗑 Borrar datos</button>
+  </div>
+</div>
+
+<!-- ────────────────────────
+  STUDENT SCREEN
+──────────────────────── -->
+<div id="screen-student">
+
+  <!-- LOBBY -->
+  <div class="student-lobby" id="st-lobby">
+    <span class="lobby-icon">🌷</span>
+    <h2 class="lobby-title">El <em>Laberinto</em> de Pascua</h2>
+    <p class="lobby-sub">Escribe tu nombre y espera a que el profesor empiece</p>
+    <div class="name-field">
+      <label class="field-label" for="st-name">Tu nombre</label>
+      <input class="name-input" id="st-name" type="text" placeholder="Escribe tu nombre…" autocomplete="off">
+    </div>
+    <button class="btn-enter" onclick="stEnter()">Entrar al laberinto</button>
+    <div class="waiting-anim hidden" id="st-waiting">
+      <div class="w-dot"></div><div class="w-dot"></div><div class="w-dot"></div>
+      <span>Esperando al profesor…</span>
+    </div>
+  </div>
+
+  <!-- QUESTION AREA -->
+  <div id="st-q-area">
+    <div class="st-prog-track" id="st-prog"></div>
+    <div class="st-prog-label" id="st-prog-label">Enigma 1 de 25</div>
+
+    <div class="penalty-notice" id="st-penalty">
+      <span>⚠</span><span id="st-pen-msg">Incorrecto. −3 puntos. Inténtalo de nuevo.</span>
+    </div>
+
+    <div class="q-card" id="st-qcard">
+      <div class="q-meta">
+        <span class="q-n" id="st-qn">Enigma 1 · 25</span>
+        <span class="type-pill" id="st-badge">Opción múltiple</span>
+      </div>
+      <div class="q-text" id="st-qtext"></div>
+      <div id="st-qbody"></div>
+    </div>
+
+    <div class="answered-banner" id="st-answered">
+      <span>✓</span> Respuesta enviada — espera la siguiente pregunta
+    </div>
+  </div>
+
+  <!-- LOCK (between qs) -->
+  <div id="st-lock">
+    <span class="lock-icon">🌿</span>
+    <div class="lock-msg" id="st-lock-msg">Enigma superado</div>
+    <div class="lock-pts" id="st-lock-pts">0</div>
+    <div class="lock-pts-label">puntos</div>
+  </div>
+
+</div><!-- /screen-student -->
+
+<!-- ────────────────────────
+  FINAL SCREEN
+──────────────────────── -->
+<div id="screen-final">
+  <div class="final-hero" id="final-hero-teacher" style="display:none">
+    <span class="final-medal">🌸</span>
+    <h2 class="final-title">Fin del <em>Laberinto</em></h2>
+    <p class="final-sub">Resultados finales de la sesión</p>
+    <div class="podium" id="podium"></div>
+    <div id="full-ranking" style="margin-bottom:20px"></div>
+  </div>
+
+  <div class="final-hero" id="final-hero-student" style="display:none">
+    <span class="final-medal" id="f-medal">🌸</span>
+    <h2 class="final-title" id="f-title">¡Misión completada!</h2>
+    <p class="final-sub" id="f-sub">Has superado el laberinto</p>
+    <div class="final-pts" id="f-pts">0</div>
+    <div class="final-pts-label">Puntos totales</div>
+    <div class="final-stats">
+      <div class="st-box"><div class="st-val" id="f-corr">—</div><div class="st-lbl">Correctas</div></div>
+      <div class="st-box"><div class="st-val" id="f-pen">—</div><div class="st-lbl">Penalización</div></div>
+      <div class="st-box"><div class="st-val" id="f-bonus">—</div><div class="st-lbl">Bonus tiempo</div></div>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <button class="btn-again" onclick="location.reload()">↺ Volver al inicio</button>
+  </div>
+</div>
+
+</div><!-- /centre -->
+</div><!-- /page -->
+
+<script>
+/* ════════════════════════════════════════════════
+   BANCO DE 25 PREGUNTAS
+   Tipos: mc · calc · riddle · real · sort · cipher
+════════════════════════════════════════════════ */
+const QS = [
+
+/* ── BLOQUE 1: CONCEPTO Y REPRESENTACIÓN ── */
+{t:'mc', label:'Concepto', pill:'pill-mc',
+ q:'El Conejo de Pascua ha pintado <strong>3</strong> de <strong>8</strong> huevos de dorado. ¿Qué fracción representa los huevos dorados?',
+ opts:['3/5','3/8','5/8','8/3'], ans:1,
+ note:'Numerador = partes elegidas (3). Denominador = total (8). <span class="ans">R: 3/8</span>'},
+
+{t:'mc', label:'Concepto', pill:'pill-mc',
+ q:'¿Cuál de estas fracciones es <strong>impropia</strong>?',
+ opts:['2/5','3/7','7/3','1/4'], ans:2,
+ note:'Impropia: numerador ≥ denominador. <span class="ans">R: 7/3</span>'},
+
+{t:'calc', label:'Escritura', pill:'pill-calc',
+ q:'Escribe como fracción: <strong>«siete medios»</strong>',
+ ans:'7/2', accept:['7/2'],
+ note:'Siete = numerador, medios = denominador 2. <span class="ans">R: 7/2</span>'},
+
+{t:'riddle', label:'Acertijo', pill:'pill-riddle',
+ q:'<em>Acertijo:</em> Soy una fracción. Mi numerador es el <strong>doble</strong> de mi denominador. ¿Soy propia, impropia o igual a 1?',
+ opts:['Propia — menor que 1','Impropia — mayor que 1','Igual a 1','No es posible'], ans:1,
+ note:'Si n = 2·d, entonces n/d = 2. Siempre mayor que 1. <span class="ans">R: Impropia</span>'},
+
+/* ── BLOQUE 2: EQUIVALENTES Y COMPARACIÓN ── */
+{t:'mc', label:'Equivalentes', pill:'pill-mc',
+ q:'¿Cuál de estas fracciones es equivalente a <strong>2/4</strong>?',
+ opts:['3/4','1/2','2/6','4/6'], ans:1,
+ note:'2÷2 / 4÷2 = 1/2. <span class="ans">R: 1/2</span>'},
+
+{t:'calc', label:'Simplificar', pill:'pill-calc',
+ q:'Simplifica al máximo: <span class="fr"><span class="n">12</span><span class="d">18</span></span>',
+ ans:'2/3', accept:['2/3'],
+ note:'MCD(12,18) = 6. 12÷6 = 2, 18÷6 = 3. <span class="ans">R: 2/3</span>'},
+
+{t:'sort', label:'Ordenar', pill:'pill-sort',
+ q:'Arrastra las fracciones de <strong>menor a mayor</strong>:',
+ items:['1/2','2/3','3/8','5/6'], ans:['3/8','1/2','2/3','5/6'],
+ note:'Con denominador 24: 9/24, 12/24, 16/24, 20/24. <span class="ans">R: 3/8 &lt; 1/2 &lt; 2/3 &lt; 5/6</span>'},
+
+{t:'riddle', label:'Acertijo', pill:'pill-riddle',
+ q:'<em>Acertijo:</em> Dos fracciones son equivalentes. Una es <strong>4/6</strong>. Si el numerador de la otra es <strong>6</strong>, ¿cuál es su denominador?',
+ opts:['8','9','10','12'], ans:1,
+ note:'4/6 = 2/3. Si n = 6: 6/? = 2/3 → ? = 9. <span class="ans">R: 9</span>'},
+
+/* ── BLOQUE 3: SUMA Y RESTA ── */
+{t:'mc', label:'Suma', pill:'pill-mc',
+ q:'Recorres <strong>2/7</strong> del camino por la mañana y <strong>3/7</strong> por la tarde. ¿Qué fracción total has recorrido?',
+ opts:['5/14','5/7','1','6/7'], ans:1,
+ note:'Mismo denominador: 2 + 3 = 5. <span class="ans">R: 5/7</span>'},
+
+{t:'calc', label:'Suma', pill:'pill-calc',
+ q:'Calcula: <span class="fr"><span class="n">1</span><span class="d">4</span></span> + <span class="fr"><span class="n">1</span><span class="d">3</span></span>',
+ ans:'7/12', accept:['7/12'],
+ note:'MCM(4,3) = 12. 3/12 + 4/12 = <span class="ans">7/12</span>'},
+
+{t:'real', label:'Problema', pill:'pill-real',
+ q:'<em>El elixir de Pascua:</em> Necesitas <strong>1/3</strong> de frasco de agua de rosas y <strong>2/5</strong> de esencia de violeta. ¿Cuánto líquido en total? ¿Cabe en un frasco entero?',
+ opts:['11/15 — Sí cabe, es menos de 1','3/8 — No cabe','15/8 — No cabe','8/15 — Sí cabe'], ans:0,
+ note:'MCM = 15. 5/15 + 6/15 = 11/15. Como 11/15 &lt; 1, sí cabe. <span class="ans">R: 11/15 · sí cabe</span>'},
+
+{t:'calc', label:'Resta', pill:'pill-calc',
+ q:'Calcula: <span class="fr"><span class="n">5</span><span class="d">6</span></span> − <span class="fr"><span class="n">1</span><span class="d">4</span></span>',
+ ans:'7/12', accept:['7/12'],
+ note:'MCM = 12. 10/12 − 3/12 = <span class="ans">7/12</span>'},
+
+/* ── BLOQUE 4: CÓDIGO SECRETO ── */
+{t:'cipher', label:'Código', pill:'pill-cipher',
+ q:'Simplifica cada fracción y obtén su letra. Une las letras en orden para descifrar la <strong>palabra secreta</strong>:',
+ pairs:[{f:'6/8',l:'P'},{f:'4/10',l:'A'},{f:'9/12',l:'S'},{f:'6/9',l:'C'},{f:'4/16',l:'U'},{f:'6/10',l:'A'}],
+ hint:'Simplifica y une las letras en orden.',
+ ans:'PASCUA', accept:['PASCUA','pascua'],
+ note:'6/8=3/4→P, 4/10=2/5→A, 9/12=3/4→S, 6/9=2/3→C, 4/16=1/4→U, 6/10=3/5→A. <span class="ans">R: PASCUA</span>'},
+
+/* ── BLOQUE 5: MULTIPLICACIÓN ── */
+{t:'calc', label:'Multiplicar', pill:'pill-calc',
+ q:'Calcula y simplifica: <span class="fr"><span class="n">2</span><span class="d">3</span></span> × <span class="fr"><span class="n">3</span><span class="d">4</span></span>',
+ ans:'1/2', accept:['1/2','6/12','2/4'],
+ note:'2×3 = 6, 3×4 = 12. 6/12 = <span class="ans">1/2</span>'},
+
+{t:'mc', label:'Multiplicar', pill:'pill-mc',
+ q:'Calcula y simplifica: <strong>5/8 × 4/5</strong>',
+ opts:['20/40','9/13','1/2','2/8'], ans:2,
+ note:'5×4 = 20, 8×5 = 40. 20/40 = <span class="ans">1/2</span>'},
+
+{t:'real', label:'Problema', pill:'pill-real',
+ q:'<em>El jardín encantado:</em> El jardín mide <strong>2/3 km</strong> de largo y <strong>3/5 km</strong> de ancho. ¿Cuál es su área en km²?',
+ opts:['5/8 km²','6/15 km²','2/5 km²','1/2 km²'], ans:2,
+ note:'Área = largo × ancho = 2/3 × 3/5 = 6/15 = <span class="ans">2/5 km²</span>'},
+
+/* ── BLOQUE 6: DIVISIÓN ── */
+{t:'calc', label:'Dividir', pill:'pill-calc',
+ q:'Calcula: <span class="fr"><span class="n">3</span><span class="d">4</span></span> ÷ <span class="fr"><span class="n">1</span><span class="d">2</span></span>',
+ ans:'3/2', accept:['3/2','6/4'],
+ note:'Dividir = multiplicar por el inverso. 3/4 × 2/1 = <span class="ans">3/2</span>'},
+
+{t:'riddle', label:'Acertijo', pill:'pill-riddle',
+ q:'<em>Acertijo:</em> ¿Cuánto es <strong>(3/7) × (7/3)</strong>? Razona sin calcular.',
+ opts:['9/21','21/9','1','7/3'], ans:2,
+ note:'Toda fracción multiplicada por su inversa = 1. <span class="ans">R: 1</span>'},
+
+{t:'real', label:'Problema', pill:'pill-real',
+ q:'<em>El pastel de Pascua:</em> Una receta necesita <strong>3/4</strong> de taza de azúcar. Si haces <strong>la mitad</strong> de la receta, ¿cuánta azúcar necesitas?',
+ opts:['1/4 de taza','3/8 de taza','3/2 de taza','3/4 de taza'], ans:1,
+ note:'3/4 ÷ 2 = 3/4 × 1/2 = <span class="ans">3/8 de taza</span>'},
+
+/* ── BLOQUE 7: NIVEL AVANZADO (aplicado, más difícil) ── */
+{t:'sort', label:'Ordenar', pill:'pill-sort',
+ q:'Calcula cada operación y ordena los resultados de <strong>menor a mayor</strong>:',
+ items:['1/2 + 1/3','5/6 − 1/4','2/3 × 3/4','5/4 ÷ 5/2'], ans:['5/4 ÷ 5/2','2/3 × 3/4','1/2 + 1/3','5/6 − 1/4'],
+ note:'1/2 = 0.5, 1/2 = 0.5, 5/6 = 0.833, 7/12 = 0.583. Orden: <span class="ans">5/4÷5/2 = 2/3×3/4 &lt; 1/2+1/3 &lt; 5/6−1/4</span>'},
+
+{t:'calc', label:'Expresión', pill:'pill-calc',
+ q:'Calcula y simplifica: <strong>(1/2 + 1/3) × 6/5</strong>',
+ ans:'1', accept:['1','1/1'],
+ note:'1/2 + 1/3 = 5/6. Luego 5/6 × 6/5 = 30/30 = <span class="ans">1</span>'},
+
+{t:'real', label:'Problema difícil', pill:'pill-real',
+ q:'<em>Reparto de huevos:</em> En una cesta hay <strong>24 huevos</strong>. Regalas <strong>1/3</strong> a tu vecina y <strong>1/4</strong> a tu abuela. ¿Cuántos huevos te quedan?',
+ opts:['8 huevos','10 huevos','12 huevos','6 huevos'], ans:1,
+ note:'1/3 de 24 = 8. 1/4 de 24 = 6. Regalados: 14. Quedan: <span class="ans">10 huevos</span>'},
+
+{t:'real', label:'Problema difícil', pill:'pill-real',
+ q:'<em>La carrera de huevos:</em> Lucas recorre <strong>3/5</strong> del circuito. Paula recorre <strong>3/4</strong> del circuito. ¿Cuánto más ha recorrido Paula que Lucas?',
+ opts:['3/20 del circuito','1/4 del circuito','6/9 del circuito','1/20 del circuito'], ans:0,
+ note:'3/4 − 3/5 = 15/20 − 12/20 = <span class="ans">3/20 del circuito</span>'},
+
+{t:'calc', label:'Problema difícil', pill:'pill-calc',
+ q:'<em>La tarta compartida:</em> Tienes <strong>3/4</strong> de una tarta. La repartes en <strong>3 partes iguales</strong> entre tus amigos. ¿Qué fracción de tarta recibe cada uno?',
+ ans:'1/4', accept:['1/4','3/12'],
+ note:'3/4 ÷ 3 = 3/4 × 1/3 = 3/12 = <span class="ans">1/4</span>'},
+
+{t:'mc', label:'Maestro', pill:'pill-riddle',
+ q:'<em>Enigma maestro:</em> Una clase tiene <strong>30 alumnos</strong>. <strong>2/5</strong> llevan huevo de chocolate. De los que llevan huevo, <strong>1/3</strong> lo han pintado a mano. ¿Cuántos alumnos llevan huevo pintado a mano?',
+ opts:['4 alumnos','6 alumnos','10 alumnos','12 alumnos'], ans:0,
+ note:'2/5 de 30 = 12 alumnos con huevo. 1/3 de 12 = <span class="ans">4 alumnos</span> con huevo pintado a mano.'},
+];
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+const S = {
+  role: null,               // 'teacher' | 'student'
+  name: '',
+  qIdx: 0,
+  score: 0, correct: 0, penalty: 0,
+  attempts: 0,
+  timer: 45*60, tInterval: null, timerRunning: false,
+  syncInterval: null,
+  lastTeacherQ: -1,
+  scores: {},
+};
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).style.display = 'block';
+const hide = id => $(id).style.display = 'none';
+const QN   = QS.length;
+const MEDALS = ['🥇','🥈','🥉'];
+const LETTERS = ['A','B','C','D'];
+
+/* ════════════════════════════════════════════════
+   ROLE SELECTION
+════════════════════════════════════════════════ */
+function enterTeacher() {
+  const pass = prompt("Introduce la contraseña de profesor:");
+
+  if (pass !== "CREC2026") {
+    alert("Contraseña incorrecta");
+    return;
+  }
+
+  S.role = 'teacher';
+  hide('screen-role');
+  show('screen-teacher');
+  $('modeChip').textContent = 'Profesor';
+  $('modeChip').className = 'mode-chip teacher';
+  $('modeChip').classList.remove('hidden');
+  $('timerPill').classList.remove('hidden');
+  buildTeacherProgress();
+  startTimer();
+  renderTeacherQ(0);
+  broadcastQ(0);
+  setInterval(autoRefresh, 3000);
+}
+
+function enterStudent() {
+  S.role = 'student';
+  hide('screen-role');
+  show('screen-student');
+  $('modeChip').textContent = 'Alumno';
+  $('modeChip').className = 'mode-chip student';
+  $('modeChip').classList.remove('hidden');
+  $('scorePill').classList.remove('hidden');
+  $('timerPill').classList.remove('hidden');
+  buildStudentProgress();
+  startTimer();
+}
+
+function clearAllData() {
+  if (!confirm("¿Seguro que quieres borrar todos los datos de alumnos?")) return;
+
+  // Borra almacenamiento
+  localStorage.clear();
+
+  // Reinicia puntuaciones en memoria
+  S.scores = {};
+
+  // Limpia el ranking visual
+  const sb = document.getElementById('t-sb');
+  sb.innerHTML = '<div class="sb-empty">Sin datos</div>';
+
+  alert("Datos borrados correctamente");
+}
+
+/* ════════════════════════════════════════════════
+   TIMER
+════════════════════════════════════════════════ */
+function startTimer() {
+  S.timerRunning = true;
+  clearInterval(S.tInterval);
+  S.tInterval = setInterval(() => {
+    if (!S.timerRunning) return;
+    S.timer--;
+    const m = Math.floor(S.timer/60), s = S.timer % 60;
+    $('timerPill').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (S.timer <= 120) $('timerPill').classList.add('warn');
+    if (S.timer <= 0) { clearInterval(S.tInterval); showFinal(); }
+  }, 1000);
+}
+
+function toggleTimer() {
+  if (S.role !== 'teacher') return;
+  S.timerRunning = !S.timerRunning;
+  $('timerPill').classList.toggle('paused', !S.timerRunning);
+}
+
+/* ════════════════════════════════════════════════
+   TEACHER LOGIC
+════════════════════════════════════════════════ */
+function buildTeacherProgress() {
+  const t = $('t-prog'); t.innerHTML = '';
+  QS.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i===0 ? ' curr' : '');
+    d.id = `tp${i}`; t.appendChild(d);
+  });
+}
+
+function moveTprog(from, to) {
+  const p = $(`tp${from}`), n = $(`tp${to}`);
+  if (p) { p.classList.remove('curr'); p.classList.add('done'); }
+  if (n) n.classList.add('curr');
+  $('t-prog-label').textContent = `Enigma ${to+1} de ${QN}`;
+}
+
+function renderTeacherQ(idx) {
+  const q = QS[idx];
+  $('t-qcard').className = `q-card type-${q.t}`;
+  $('t-qn').textContent = `Enigma ${idx+1} · ${QN}`;
+  $('t-badge').textContent = q.label;
+  $('t-badge').className = `type-pill ${q.pill}`;
+  $('t-qtext').innerHTML = q.q;
+  $('t-note-text').innerHTML = q.note || '—';
+  const body = $('t-qbody'); body.innerHTML = '';
+
+  if (q.t === 'mc' || q.t === 'riddle' || q.t === 'real') {
+    if (q.frac) {
+      const fd = document.createElement('div');
+      fd.style = 'display:flex;align-items:center;gap:16px;margin-bottom:16px;font-family:"Playfair Display",serif;font-size:1.4rem;color:var(--ink2)';
+      fd.innerHTML = `<span class="fr"><span class="n">${q.fracA.n}</span><span class="d">${q.fracA.d}</span></span><span style="color:var(--dim)">vs</span><span class="fr"><span class="n">${q.fracB.n}</span><span class="d">${q.fracB.d}</span></span>`;
+      body.appendChild(fd);
+    }
+    const list = document.createElement('div'); list.className = 'opts'; list.id = 't-opts';
+    q.opts.forEach((o,i) => {
+      const row = document.createElement('div'); row.className='opt-row'; row.id=`to${i}`;
+      row.innerHTML = `<span class="opt-key">${LETTERS[i]}</span>${o}`;
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+
+  } else if (q.t === 'calc') {
+    const box = document.createElement('div'); box.className = 'calc-hint-box';
+    box.innerHTML = `Los alumnos escriben directamente. Respuesta: <span class="calc-ans">${q.ans}</span>`;
+    body.appendChild(box);
+
+  } else if (q.t === 'sort') {
+    const wrap = document.createElement('div'); wrap.className = 'sort-ans'; wrap.id = 't-sort';
+    q.items.forEach(item => {
+      const r = document.createElement('div'); r.className = 'sort-ans-item';
+      r.innerHTML = `<span class="rank">—</span><span style="font-family:'Playfair Display',serif">${item}</span>`;
+      wrap.appendChild(r);
+    });
+    body.appendChild(wrap);
+
+  } else if (q.t === 'cipher') {
+    const grid = document.createElement('div'); grid.className = 'cipher-pairs'; grid.id = 't-cipher';
+    q.pairs.forEach(p => {
+      const c = document.createElement('div'); c.className = 'cp-cell';
+      c.innerHTML = `<div class="cp-frac">${p.f}</div><div class="cp-letter" id="tl-${p.l}">?</div>`;
+      grid.appendChild(c);
+    });
+    body.appendChild(grid);
+    const hint = document.createElement('p'); hint.style='font-size:.8rem;color:var(--muted);font-style:italic;margin-top:8px';
+    hint.textContent = 'Alumnos simplifican cada fracción. Palabra: ' + q.ans;
+    body.appendChild(hint);
+  }
+}
+
+function revealAns() {
+  const q = QS[S.qIdx];
+  if (q.t === 'mc' || q.t === 'riddle' || q.t === 'real') {
+    const rows = document.querySelectorAll('.opt-row');
+    if (rows[q.ans]) rows[q.ans].classList.add('revealed');
+  } else if (q.t === 'sort') {
+    const wrap = $('t-sort');
+    if (wrap) {
+      wrap.innerHTML = '';
+      q.ans.forEach((item, i) => {
+        const r = document.createElement('div'); r.className = 'sort-ans-item revealed';
+        r.innerHTML = `<span class="rank">${i+1}</span><span style="font-family:'Playfair Display',serif">${item}</span>`;
+        wrap.appendChild(r);
+      });
+    }
+  } else if (q.t === 'cipher') {
+    q.pairs.forEach(p => {
+      const el = $(`tl-${p.l}`); if (el) el.textContent = p.l;
+    });
+  }
+}
+
+function nextQ() {
+  if (S.qIdx < QN-1) {
+    moveTprog(S.qIdx, S.qIdx+1);
+    S.qIdx++;
+    renderTeacherQ(S.qIdx);
+    broadcastQ(S.qIdx);
+  } else endSession();
+}
+function prevQ() {
+  if (S.qIdx > 0) { S.qIdx--; renderTeacherQ(S.qIdx); broadcastQ(S.qIdx); }
+}
+
+function broadcastQ(idx) {
+  try { localStorage.setItem('er_q', idx); localStorage.setItem('er_ts', Date.now()); } catch(e) {}
+}
+
+function endSession() {
+  clearInterval(S.tInterval);
+  try { localStorage.setItem('er_cmd', 'end'); } catch(e) {}
+  hide('screen-teacher');
+  show('screen-final');
+  $('final-hero-teacher').style.display = 'block';
+  renderPodium();
+}
+
+/* ── SCOREBOARD ── */
+function addScore() {
+  const name = $('si-name').value.trim();
+  const pts = parseInt($('si-pts').value) || 0;
+  if (!name) return;
+  S.scores[name] = pts;
+  $('si-name').value = ''; $('si-pts').value = '0';
+  renderSB();
+}
+function loadAuto() {
+  try {
+    const a = JSON.parse(localStorage.getItem('er_scores') || '{}');
+    Object.assign(S.scores, a); renderSB();
+  } catch(e) {}
+}
+function autoRefresh() {
+  try {
+    const a = JSON.parse(localStorage.getItem('er_scores') || '{}');
+    let changed = false;
+    Object.entries(a).forEach(([k,v]) => { if (S.scores[k] !== v) { S.scores[k] = v; changed = true; } });
+    if (changed) renderSB();
+  } catch(e) {}
+}
+function renderSB() {
+  const list = $('t-sb');
+  const sorted = Object.entries(S.scores).sort((a,b) => b[1]-a[1]);
+  const max = sorted.length ? (sorted[0][1] || 1) : 1;
+  if (!sorted.length) { list.innerHTML = '<div class="sb-empty">Aún sin puntuaciones.</div>'; return; }
+  list.innerHTML = '';
+  sorted.forEach(([name, pts], i) => {
+    const row = document.createElement('div'); row.className = 'sb-row' + (i===0 ? ' top' : '');
+    const pct = Math.round((pts/max)*100);
+    row.innerHTML = `<span class="sb-rk">${MEDALS[i]||`${i+1}.`}</span>
+      <div style="flex:1;overflow:hidden">
+        <div class="sb-name">${name}</div>
+        <div class="sb-bar-bg"><div class="sb-bar" style="width:${pct}%"></div></div>
+      </div>
+      <span class="sb-pts">${pts}</span>`;
+    list.appendChild(row);
+  });
+}
+
+function renderPodium() {
+  const sorted = Object.entries(S.scores).sort((a,b) => b[1]-a[1]);
+  const grid = $('podium'); grid.innerHTML = '';
+  const order = sorted.length >= 3
+    ? [{d:sorted[1],cls:'p2',m:'🥈'},{d:sorted[0],cls:'p1',m:'🥇'},{d:sorted[2],cls:'p3',m:'🥉'}]
+    : sorted.map((d,i) => ({d,cls:`p${i+1}`,m:MEDALS[i]}));
+  order.forEach(({d,cls,m}) => {
+    if (!d) return;
+    const div = document.createElement('div'); div.className = `pod-step ${cls}`;
+    div.innerHTML = `<div class="pod-medal">${m}</div><div class="pod-name">${d[0]}</div><div class="pod-pts">${d[1]}</div>`;
+    grid.appendChild(div);
+  });
+  const full = $('full-ranking'); full.innerHTML = '';
+  sorted.forEach(([name,pts],i) => {
+    const row = document.createElement('div');
+    row.style = 'display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--bdr);font-size:.88rem;color:var(--ink2)';
+    row.innerHTML = `<span>${i+1}. ${name}</span><span style="font-family:'Playfair Display',serif;font-weight:700;color:var(--gold)">${pts}</span>`;
+    full.appendChild(row);
+  });
+}
+
+/* ════════════════════════════════════════════════
+   STUDENT LOGIC
+════════════════════════════════════════════════ */
+function buildStudentProgress() {
+  const t = $('st-prog'); t.innerHTML = '';
+  QS.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'st-prog-dot' + (i===0 ? ' curr' : '');
+    d.id = `sp${i}`; t.appendChild(d);
+  });
+}
+function moveSprog(from, to) {
+  const p = $(`sp${from}`), n = $(`sp${to}`);
+  if (p) { p.classList.remove('curr'); p.classList.add('done'); }
+  if (n) n.classList.add('curr');
+  $('st-prog-label').textContent = `Enigma ${to+1} de ${QN}`;
+}
+
+function stEnter() {
+  const n = $('st-name').value.trim();
+  if (!n) { $('st-name').focus(); $('st-name').style.borderColor='var(--rose)'; return; }
+  S.name = n;
+  $('st-lobby').querySelectorAll('button,input').forEach(el => el.disabled = true);
+  $('st-waiting').classList.remove('hidden');
+  S.syncInterval = setInterval(pollTeacher, 600);
+}
+
+function pollTeacher() {
+  try {
+    const cmd = localStorage.getItem('er_cmd') || '';
+    if (cmd === 'end') { clearInterval(S.syncInterval); showFinal(); return; }
+    const tq = parseInt(localStorage.getItem('er_q') || '-1');
+    if (tq >= 0 && tq !== S.lastTeacherQ) {
+      S.lastTeacherQ = tq;
+      if ($('st-lobby').style.display !== 'none') {
+        // first question — transition from lobby
+        hide('st-lobby');
+        $('st-q-area').style.display = 'block';
+        S.qIdx = tq;
+        renderStudentQ(tq);
+      } else if (tq > S.qIdx) {
+        // advance
+        S.qIdx = tq;
+        showLock(() => { renderStudentQ(tq); });
+      }
+    }
+  } catch(e) {}
+}
+
+function renderStudentQ(idx) {
+  const q = QS[idx];
+  $('st-penalty').classList.remove('show');
+  $('st-answered').classList.remove('show');
+  S.attempts = 0;
+
+  $('st-qcard').className = `q-card type-${q.t}`;
+  $('st-qn').textContent = `Enigma ${idx+1} · ${QN}`;
+  $('st-badge').textContent = q.label;
+  $('st-badge').className = `type-pill ${q.pill}`;
+  $('st-qtext').innerHTML = q.q;
+
+  const body = $('st-qbody'); body.innerHTML = '';
+
+  if (q.t === 'mc' || q.t === 'riddle' || q.t === 'real') renderStMC(q, body);
+  else if (q.t === 'calc') renderStCalc(q, body);
+  else if (q.t === 'sort') renderStSort(q, body);
+  else if (q.t === 'cipher') renderStCipher(q, body);
+}
+
+/* ─ Student MC ─ */
+function renderStMC(q, body) {
+  if (q.frac) {
+    const fd = document.createElement('div');
+    fd.style = 'display:flex;align-items:center;gap:14px;margin-bottom:16px;font-family:"Playfair Display",serif;font-size:1.35rem;color:var(--ink2)';
+    fd.innerHTML = `<span class="fr"><span class="n">${q.fracA.n}</span><span class="d">${q.fracA.d}</span></span><span style="color:var(--dim)">vs</span><span class="fr"><span class="n">${q.fracB.n}</span><span class="d">${q.fracB.d}</span></span>`;
+    body.appendChild(fd);
+  }
+  const wrap = document.createElement('div'); wrap.className = 'st-opts';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button'); btn.className = 'st-opt';
+    btn.innerHTML = `<span class="ok">${LETTERS[i]}</span>${o}`;
+    btn.onclick = () => handleStMC(i, q.ans, btn, wrap, q);
+    wrap.appendChild(btn);
+  });
+  body.appendChild(wrap);
+}
+function handleStMC(chosen, correct, btn, wrap, q) {
+  Array.from(wrap.children).forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct'); awardPts(); showAnswered(); spawn();
+  } else {
+    btn.classList.add('shake', 'wrong');
+    setTimeout(() => btn.classList.remove('shake'), 400);
+    penalize();
+    setTimeout(() => {
+      Array.from(wrap.children).forEach(b => { if (!b.classList.contains('wrong')) b.disabled = false; });
+    }, 900);
+  }
+}
+
+/* ─ Student Calc ─ */
+function renderStCalc(q, body) {
+  const wrap = document.createElement('div'); wrap.className = 'st-calc';
+  const inp = document.createElement('input'); inp.className = 'st-calc-input';
+  inp.placeholder = 'Escribe la respuesta…'; inp.autocomplete = 'off';
+  const btn = document.createElement('button'); btn.className = 'st-calc-btn'; btn.textContent = 'Comprobar';
+  const hint = document.createElement('div'); hint.className = 'calc-format-hint';
+  hint.textContent = `Formato: numerador/denominador, ej: 1/2`;
+  inp.onkeydown = e => { if (e.key === 'Enter') chk(); };
+  btn.onclick = chk;
+  wrap.appendChild(inp); wrap.appendChild(btn);
+  body.appendChild(wrap); body.appendChild(hint);
+  let done = false;
+  function chk() {
+    if (done) return;
+    const v = inp.value.trim().replace(/\s/g, '');
+    const ok = q.accept.some(a => a.replace(/\s/g,'').toLowerCase() === v.toLowerCase());
+    if (ok) {
+      done = true; inp.className = 'st-calc-input ok'; btn.disabled = true;
+      awardPts(); showAnswered(); spawn();
+    } else {
+      inp.className = 'st-calc-input fail';
+      penalize();
+      setTimeout(() => { inp.className = 'st-calc-input'; inp.value = ''; inp.focus(); }, 800);
+    }
+  }
+}
+
+/* ─ Student Sort ─ */
+function renderStSort(q, body) {
+  let items = [...q.items].sort(() => Math.random() - .5);
+  let drag = null;
+  const zone = document.createElement('div'); zone.className = 'st-sort'; zone.id = 'st-sort-zone';
+  function mkItem(val) {
+    const el = document.createElement('div'); el.className = 'st-sort-item'; el.draggable = true; el.dataset.v = val;
+    el.innerHTML = `<span class="drag-handle">⠿</span><span style="font-family:'Playfair Display',serif">${val}</span>`;
+    el.ondragstart = e => { drag = el; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
+    el.ondragend   = () => { el.classList.remove('dragging'); zone.querySelectorAll('.st-sort-item').forEach(x => x.classList.remove('over')); };
+    el.ondragover  = e => { e.preventDefault(); el.classList.add('over'); };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop      = e => {
+      e.preventDefault(); el.classList.remove('over');
+      if (!drag || drag === el) return;
+      const els = [...zone.children];
+      const si = els.indexOf(drag), ti = els.indexOf(el);
+      if (si < ti) zone.insertBefore(drag, el.nextSibling); else zone.insertBefore(drag, el);
+    };
+    return el;
+  }
+  items.forEach(v => zone.appendChild(mkItem(v)));
+  body.appendChild(zone);
+
+  const btn = document.createElement('button'); btn.className = 'btn-confirm'; btn.textContent = 'Confirmar orden';
+  btn.onclick = () => {
+    const cur = [...zone.querySelectorAll('.st-sort-item')].map(x => x.dataset.v);
+    if (JSON.stringify(cur) === JSON.stringify(q.ans)) {
+      zone.querySelectorAll('.st-sort-item').forEach(el => { el.style.borderColor = '#90c4a8'; el.style.background = '#edf8f2'; });
+      btn.disabled = true; awardPts(); showAnswered(); spawn();
+    } else {
+      penalize();
+    }
+  };
+  body.appendChild(btn);
+}
+
+/* ─ Student Cipher ─ */
+function renderStCipher(q, body) {
+  const info = document.createElement('div'); info.className = 'cipher-info';
+  const grid = document.createElement('div'); grid.className = 'cipher-grid';
+  q.pairs.forEach(p => {
+    const c = document.createElement('div'); c.className = 'ci-cell';
+    c.innerHTML = `<div class="ci-frac">${p.f}</div><div class="ci-arr">↓ simplifica</div><div class="ci-slot">letra</div>`;
+    grid.appendChild(c);
+  });
+  info.appendChild(grid);
+  const h = document.createElement('p'); h.style = 'font-size:.78rem;color:var(--dim);font-style:italic;margin-top:10px';
+  h.textContent = q.hint; info.appendChild(h);
+  body.appendChild(info);
+  const wrap = document.createElement('div'); wrap.className = 'st-calc';
+  const inp = document.createElement('input'); inp.className = 'st-calc-input';
+  inp.placeholder = 'Palabra secreta…'; inp.style.textTransform = 'uppercase'; inp.autocomplete = 'off';
+  const btn = document.createElement('button'); btn.className = 'st-calc-btn'; btn.textContent = 'Descifrar';
+  inp.onkeydown = e => { if (e.key === 'Enter') chk(); };
+  btn.onclick = chk;
+  wrap.appendChild(inp); wrap.appendChild(btn);
+  body.appendChild(wrap);
+  let done = false;
+  function chk() {
+    if (done) return;
+    const v = inp.value.trim().toUpperCase();
+    if (q.accept.map(a => a.toUpperCase()).includes(v)) {
+      done = true; inp.className = 'st-calc-input ok'; btn.disabled = true;
+      awardPts(); showAnswered(); spawn();
+    } else {
+      inp.className = 'st-calc-input fail'; penalize();
+      setTimeout(() => { inp.className = 'st-calc-input'; inp.value = ''; inp.focus(); }, 800);
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════
+   SCORING
+════════════════════════════════════════════════ */
+function awardPts() {
+  const gained = Math.max(0, 10 - S.attempts * 3);
+  S.score += gained; S.correct++;
+  $('scoreVal').textContent = S.score;
+  saveScore();
+}
+function penalize() {
+  S.attempts++;
+  S.penalty += 3;
+  S.score = Math.max(0, S.score - 3);
+  $('scoreVal').textContent = S.score;
+  $('st-pen-msg').textContent = `Incorrecto. −3 puntos. Intento ${S.attempts + 1}…`;
+  $('st-penalty').classList.add('show');
+}
+function showAnswered() {
+  $('st-answered').classList.add('show');
+  saveScore();
+}
+function saveScore() {
+  try {
+    const sc = JSON.parse(localStorage.getItem('er_scores') || '{}');
+    sc[S.name] = S.score;
+    localStorage.setItem('er_scores', JSON.stringify(sc));
+  } catch(e) {}
+}
+
+/* ════════════════════════════════════════════════
+   LOCK BETWEEN QUESTIONS
+════════════════════════════════════════════════ */
+function showLock(cb) {
+  hide('st-q-area');
+  $('st-lock').style.display = 'block';
+  $('st-lock-msg').textContent = `Enigma ${S.qIdx} superado`;
+  $('st-lock-pts').textContent = S.score;
+  moveSprog(S.qIdx - 1, S.qIdx);
+  setTimeout(() => {
+    $('st-lock').style.display = 'none';
+    $('st-q-area').style.display = 'block';
+    if (cb) cb();
+  }, 1400);
+}
+
+/* ════════════════════════════════════════════════
+   FINAL SCREEN
+════════════════════════════════════════════════ */
+function showFinal() {
+  clearInterval(S.tInterval);
+  const bonus = Math.floor(S.timer / 30);
+  S.score += bonus;
+  hide('screen-teacher'); hide('screen-student');
+  show('screen-final');
+
+  if (S.role === 'teacher') {
+    $('final-hero-teacher').style.display = 'block';
+    renderPodium();
+  } else {
+    $('final-hero-student').style.display = 'block';
+    const pct = S.correct / QN;
+    let medal = '🌸', title = '¡Misión completada!', sub = 'Has superado el laberinto de Pascua.';
+    if (pct === 1)    { medal='🏆'; title='¡Perfección absoluta!'; sub='Sin un solo error. Extraordinario.'; }
+    else if (pct>=.8) { medal='🌟'; title='¡Gran exploradora/or!'; sub='Casi todo perfecto. Excelente trabajo.'; }
+    else if (pct>=.6) { medal='🌿'; title='Buen intento'; sub='Más de la mitad superados. ¡Sigue así!'; }
+    $('f-medal').textContent = medal;
+    $('f-title').innerHTML = title;
+    $('f-sub').textContent = sub;
+    $('f-pts').textContent = S.score;
+    $('f-corr').textContent = `${S.correct}/${QN}`;
+    $('f-pen').textContent = `−${S.penalty}`;
+    $('f-bonus').textContent = `+${bonus}`;
+    saveScore();
+    spawn(); setTimeout(spawn, 500);
+  }
+}
+
+/* ════════════════════════════════════════════════
+   PARTICLES
+════════════════════════════════════════════════ */
+function spawn() {
+  const cols = ['#6b9470','#c07878','#a8813a','#b2d4b8','#e8c4c0','#cfa858'];
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div'); el.className = 'prt';
+    const s = 3 + Math.random() * 5;
+    el.style.cssText = `width:${s}px;height:${s}px;background:${cols[i%cols.length]};left:${15+Math.random()*70}vw;top:${20+Math.random()*40}vh;--dx:${(Math.random()-.5)*110}px;--dy:${-25-Math.random()*55}px;--dur:${.45+Math.random()*.55}s;`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+</script>
+</body>
+</html>
